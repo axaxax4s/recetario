@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Recetario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ─────────────────────────────────────────── */
+:root {
+  --bg:        #f5f2ed;
+  --surface:   #fffcf7;
+  --border:    #e4ddd2;
+  --border2:   #f0ebe2;
+  --tx:        #1e1a16;
+  --tx2:       #6b6057;
+  --tx3:       #a89e94;
+  --accent:    #c05c2a;
+  --accent2:   #e07a4a;
+  --green:     #4a6741;
+  --green2:    #6a9465;
+  --gold:      #b8822a;
+  --gold2:     #d4a44a;
+  --blue:      #2a5a7a;
+  --radius:    12px;
+  --radius-sm: 8px;
+  --shadow:    0 2px 12px rgba(30,26,22,.07);
+  --shadow-md: 0 6px 24px rgba(30,26,22,.12);
+  --tab-h:     56px;
+  --safe-b:    env(safe-area-inset-bottom, 0px);
+}
+
+/* ─── RESET ──────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 300;
+  background: var(--bg);
+  color: var(--tx);
+  min-height: 100%;
+  overscroll-behavior: none;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, textarea, select { font-family: inherit; }
+* { -webkit-font-smoothing: antialiased; }
+
+/* ─── LAYOUT ─────────────────────────────────────────── */
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+}
+@media (min-width: 900px) {
+  body { background: #ebe7e0; }
+  .shell {
+    max-width: 100%;
+    flex-direction: row;
+    height: 100dvh;
+  }
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--tx);
+    height: 100dvh;
+    position: sticky;
+    top: 0;
+  }
+  .sidebar-logo {
+    padding: 1.5rem 1.4rem 1rem;
+    font-family: 'Lora', serif;
+    font-size: 1.15rem;
+    color: var(--bg);
+    border-bottom: 1px solid rgba(255,255,255,.1);
+  }
+  .sidebar-logo em { font-style: italic; color: var(--accent2); }
+  .sidebar-nav { padding: .6rem .6rem; flex: 1; }
+  .sidebar-nav .snav {
+    display: flex; align-items: center; gap: .7rem;
+    width: 100%; padding: .65rem .8rem; border-radius: var(--radius-sm);
+    font-size: .85rem; font-weight: 400; color: rgba(255,255,255,.6);
+    transition: all .2s; margin-bottom: .15rem;
+  }
+  .sidebar-nav .snav:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .sidebar-nav .snav.active { background: var(--accent); color: #fff; font-weight: 500; }
+  .sidebar-nav .snav .icon { font-size: 1rem; flex-shrink: 0; }
+  .bottom-nav { display: none !important; }
+  .main-scroll { flex: 1; overflow-y: auto; }
+  .page-inner { max-width: 720px; padding: 2rem 2rem; }
+}
+
+/* ─── TOPBAR (mobile) ────────────────────────────────── */
+.topbar {
+  background: var(--tx);
+  color: var(--bg);
+  padding: .9rem 1.1rem calc(.9rem + env(safe-area-inset-top, 0px));
+  padding-top: calc(.9rem + env(safe-area-inset-top, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.topbar-logo { font-family: 'Lora', serif; font-size: 1.1rem; color: var(--bg); }
+.topbar-logo em { font-style: italic; color: var(--accent2); }
+.topbar-action { color: rgba(255,255,255,.7); font-size: .78rem; padding: .3rem .6rem; border: 1px solid rgba(255,255,255,.2); border-radius: 2rem; transition: all .2s; }
+.topbar-action:hover { border-color: rgba(255,255,255,.5); color: #fff; }
+@media (min-width: 900px) { .topbar { display: none; } }
+
+/* ─── MAIN SCROLL ────────────────────────────────────── */
+.main-scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.page-inner { padding: 1.2rem 1rem 1.5rem; }
+
+/* ─── BOTTOM NAV (mobile) ────────────────────────────── */
+.bottom-nav {
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding-bottom: var(--safe-b);
+  flex-shrink: 0;
+}
+.bnav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .2rem;
+  padding: .65rem .5rem .5rem;
+  font-size: .62rem;
+  font-weight: 500;
+  color: var(--tx3);
+  letter-spacing: .03em;
+  transition: color .2s;
+}
+.bnav .b-icon { font-size: 1.3rem; line-height: 1; }
+.bnav.active { color: var(--accent); }
+
+/* ─── PAGES ──────────────────────────────────────────── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ─── PAGE HEADER ────────────────────────────────────── */
+.ph { margin-bottom: 1.2rem; }
+.ph h1 { font-family: 'Lora', serif; font-size: 1.55rem; font-weight: 400; margin-bottom: .2rem; }
+.ph p { font-size: .82rem; color: var(--tx2); }
+
+/* ─── STATS ──────────────────────────────────────────── */
+.stats { display: flex; gap: .6rem; margin-bottom: 1.2rem; }
+.stat {
+  flex: 1; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: .7rem .8rem; text-align: center;
+}
+.stat .n { font-family: 'Lora', serif; font-size: 1.6rem; color: var(--accent); line-height: 1; }
+.stat .l { font-size: .62rem; color: var(--tx3); letter-spacing: .06em; text-transform: uppercase; margin-top: .25rem; }
+
+/* ─── SEARCH BAR ─────────────────────────────────────── */
+.search-wrap { position: relative; margin-bottom: 1rem; }
+.search-wrap input {
+  width: 100%; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: .65rem .9rem .65rem 2.2rem;
+  font-size: .88rem; color: var(--tx); outline: none; transition: border-color .2s;
+}
+.search-wrap input:focus { border-color: var(--accent); }
+.search-wrap .s-icon { position: absolute; left: .7rem; top: 50%; transform: translateY(-50%); font-size: .9rem; opacity: .4; pointer-events: none; }
+
+/* ─── RECIPE GRID ────────────────────────────────────── */
+.recipe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+@media (min-width: 600px) { .recipe-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 900px) { .recipe-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
+
+.rc {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: .9rem .85rem;
+  cursor: pointer; transition: transform .18s, box-shadow .18s;
+  position: relative;
+}
+.rc:active { transform: scale(.97); }
+@media (hover: hover) { .rc:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); } }
+.rc-actions { position: absolute; top: .6rem; right: .6rem; display: flex; gap: .2rem; }
+.rc-action { padding: .2rem; font-size: .8rem; opacity: 0; transition: opacity .2s; }
+@media (hover: hover) { .rc:hover .rc-action { opacity: .5; } .rc-action:hover { opacity: 1 !important; } }
+@media (max-width: 899px) { .rc-action { opacity: .4; } }
+.rc-name { font-family: 'Lora', serif; font-size: .88rem; font-weight: 400; line-height: 1.35; margin-bottom: .5rem; padding-right: 2rem; }
+.rc-tags { display: flex; flex-wrap: wrap; gap: .3rem; }
+.tag {
+  font-size: .58rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
+  padding: .15rem .45rem; border-radius: 2rem;
+}
+.tag-time { background: var(--border2); color: var(--tx2); }
+.tag-batch { background: rgba(184,130,42,.12); color: var(--gold); }
+.tag-lc { background: rgba(74,103,65,.1); color: var(--green); }
+
+/* ─── FAB ────────────────────────────────────────────── */
+.fab-row { display: flex; gap: .6rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+.btn { padding: .6rem 1rem; border-radius: var(--radius-sm); font-size: .82rem; font-weight: 500; transition: all .18s; display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-accent:hover { background: var(--accent2); }
+.btn-ghost { background: var(--surface); border: 1px solid var(--border); color: var(--tx2); }
+.btn-ghost:hover { border-color: var(--tx2); color: var(--tx); }
+.btn-green { background: var(--green); color: #fff; }
+.btn-green:hover { background: var(--green2); }
+.btn-sm { padding: .38rem .7rem; font-size: .76rem; }
+
+/* ─── WEEK TABLE ─────────────────────────────────────── */
+.week-list { display: flex; flex-direction: column; gap: .6rem; }
+.week-day {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+}
+.wd-head {
+  background: var(--tx); color: #fff;
+  padding: .5rem .85rem;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.wd-head span { font-family: 'Lora', serif; font-size: .92rem; }
+.wd-meals { display: grid; grid-template-columns: 1fr 1fr; }
+.wd-meal { padding: .7rem .85rem; position: relative; }
+.wd-meal:first-child { border-right: 1px solid var(--border2); }
+.wd-label { font-size: .58rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; margin-bottom: .3rem; }
+.wd-label.c { color: var(--accent); }
+.wd-label.n { color: var(--green); }
+.wd-meal-name { font-size: .78rem; line-height: 1.35; color: var(--tx); }
+.wd-meal-name.empty { color: var(--tx3); font-style: italic; }
+.wd-edit { position: absolute; bottom: .5rem; right: .5rem; font-size: .75rem; opacity: .35; transition: opacity .2s; padding: .2rem; }
+.wd-edit:hover { opacity: 1; }
+
+/* ─── EXPORT BAR ─────────────────────────────────────── */
+.export-bar {
+  background: linear-gradient(135deg, var(--green) 0%, #3a5432 100%);
+  border-radius: var(--radius); padding: 1rem 1.1rem;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: .8rem; margin-bottom: 1.2rem; flex-wrap: wrap;
+}
+.export-bar div p { font-size: .78rem; color: rgba(255,255,255,.7); margin-top: .15rem; }
+.export-bar div strong { font-size: .9rem; color: #fff; font-weight: 600; }
+.btn-white { background: #fff; color: var(--green); font-weight: 600; padding: .55rem .9rem; border-radius: var(--radius-sm); font-size: .8rem; transition: all .18s; display: inline-flex; align-items: center; gap: .3rem; }
+.btn-white:hover { background: var(--bg); }
+
+/* ─── MODAL ──────────────────────────────────────────── */
+.modal-bg {
+  display: none; position: fixed; inset: 0; z-index: 300;
+  background: rgba(30,26,22,.6); backdrop-filter: blur(3px);
+  align-items: flex-end; justify-content: center;
+  padding: 0;
+}
+.modal-bg.open { display: flex; }
+@media (min-width: 600px) { .modal-bg { align-items: center; padding: 1.5rem; } }
+.modal {
+  background: var(--surface); width: 100%; max-width: 540px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  max-height: 92dvh; overflow-y: auto;
+  box-shadow: var(--shadow-md);
+}
+@media (min-width: 600px) { .modal { border-radius: var(--radius); max-height: 88dvh; } }
+.modal-head {
+  padding: 1.1rem 1.2rem .8rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; background: var(--surface); z-index: 1;
+}
+.modal-head h2 { font-family: 'Lora', serif; font-size: 1.1rem; font-weight: 400; }
+.modal-close { font-size: 1.4rem; color: var(--tx3); padding: .2rem; transition: color .2s; }
+.modal-close:hover { color: var(--tx); }
+.modal-body { padding: 1rem 1.2rem; }
+.modal-foot { padding: .8rem 1.2rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: .6rem; flex-wrap: wrap; }
+
+/* ─── FORM ───────────────────────────────────────────── */
+.fg { margin-bottom: .9rem; }
+.fl { display: block; font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--tx3); margin-bottom: .35rem; }
+.fi, .fta, .fse {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: .6rem .75rem;
+  font-size: .88rem; color: var(--tx); outline: none; transition: border-color .2s;
+  -webkit-appearance: none;
+}
+.fi:focus, .fta:focus { border-color: var(--accent); background: var(--surface); }
+.fta { min-height: 80px; resize: vertical; line-height: 1.55; }
+.frow { display: flex; gap: .7rem; }
+.frow .fg { flex: 1; }
+.fcheck { display: flex; align-items: center; gap: .5rem; font-size: .84rem; cursor: pointer; padding: .15rem 0; }
+.fcheck input { accent-color: var(--accent); width: 15px; height: 15px; }
+
+/* ─── CAT INGREDIENTS EDITOR ─────────────────────────── */
+.cat-tabs { display: flex; overflow-x: auto; gap: .3rem; margin-bottom: .8rem; padding-bottom: .1rem; }
+.cat-tab { flex-shrink: 0; padding: .35rem .7rem; border-radius: 2rem; border: 1px solid var(--border); font-size: .75rem; color: var(--tx2); transition: all .2s; }
+.cat-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ─── RECIPE VIEW ────────────────────────────────────── */
+.ing-cats { display: flex; flex-direction: column; gap: .6rem; margin-top: .5rem; }
+.ing-cat-block { background: var(--bg); border-radius: var(--radius-sm); padding: .65rem .8rem; }
+.ing-cat-title { font-size: .62rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--tx3); margin-bottom: .45rem; display: flex; align-items: center; gap: .4rem; }
+.ing-cloud { display: flex; flex-wrap: wrap; gap: .35rem; }
+.ing-pill { background: var(--surface); border: 1px solid var(--border); padding: .25rem .6rem; border-radius: 2rem; font-size: .78rem; }
+.ing-simple { list-style: none; }
+.ing-simple li { font-size: .84rem; padding: .25rem 0; border-bottom: 1px solid var(--border2); }
+.ing-simple li:last-child { border-bottom: none; }
+.steps-ol { list-style: none; counter-reset: s; }
+.steps-ol li { counter-increment: s; padding: .65rem 0 .65rem 2.4rem; position: relative; font-size: .86rem; line-height: 1.6; border-bottom: 1px solid var(--border2); }
+.steps-ol li:last-child { border-bottom: none; }
+.steps-ol li::before {
+  content: counter(s); position: absolute; left: 0; top: .65rem;
+  width: 1.65rem; height: 1.65rem; background: var(--accent); color: #fff;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: .67rem; font-weight: 600;
+}
+.alt-block { background: rgba(74,103,65,.08); border: 1px solid rgba(74,103,65,.2); border-radius: var(--radius-sm); padding: .75rem .9rem; font-size: .84rem; line-height: 1.55; margin-top: .4rem; }
+.alt-block strong { display: block; font-size: .62rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--green); margin-bottom: .25rem; }
+.sec-label { font-size: .67rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--tx3); margin: 1rem 0 .4rem; }
+
+/* ─── PICK LIST ──────────────────────────────────────── */
+.pick-list { list-style: none; }
+.pick-item { padding: .7rem .85rem; border-bottom: 1px solid var(--border2); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background .15s; }
+.pick-item:hover, .pick-item:active { background: var(--bg); }
+.pick-item-name { font-size: .88rem; }
+.pick-item-meta { font-size: .72rem; color: var(--tx3); }
+
+/* ─── IMPORT INFO ────────────────────────────────────── */
+.info-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .8rem .9rem; font-size: .8rem; line-height: 1.7; color: var(--tx2); margin-bottom: .9rem; }
+.info-box code { background: var(--border2); padding: .1rem .35rem; border-radius: .25rem; font-size: .76rem; color: var(--accent); }
+.status { font-size: .78rem; min-height: 1.1em; margin-top: .5rem; }
+.status.ok { color: var(--green); } .status.err { color: #b91c1c; }
+
+/* ─── EMPTY ──────────────────────────────────────────── */
+.empty { text-align: center; padding: 3rem 1.5rem; color: var(--tx3); }
+.empty .ei { font-size: 2.2rem; margin-bottom: .8rem; }
+.empty p { font-size: .86rem; line-height: 1.6; }
+
+/* ─── CAT ICON COLORS ────────────────────────────────── */
+.ci-proteinas { color: #b04040; }
+.ci-verduras   { color: var(--green); }
+.ci-lacteos    { color: var(--blue); }
+.ci-despensa   { color: var(--gold); }
+.ci-frescos    { color: #4a7a8a; }
+.ci-especias   { color: #7a4a8a; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- SIDEBAR (desktop) -->
+  <aside class="sidebar" id="sidebar" style="display:none">
+    <div class="sidebar-logo"><em>Recetario</em></div>
+    <nav class="sidebar-nav">
+      <button class="snav active" data-page="biblioteca" onclick="nav(this)"><span class="icon">📚</span> Biblioteca</button>
+      <button class="snav" data-page="menu" onclick="nav(this)"><span class="icon">📅</span> Menú</button>
+    </nav>
+  </aside>
+
+  <!-- TOPBAR (mobile) -->
+  <header class="topbar">
+    <div class="topbar-logo"><em>Recetario</em></div>
+    <button class="topbar-action" onclick="saveApp()">💾 Guardar app</button>
+  </header>
+
+  <!-- MAIN -->
+  <div class="main-scroll" id="mainScroll">
+    <div class="page-inner">
+
+      <!-- ── PÁGINA: BIBLIOTECA ── -->
+      <div class="page active" id="page-biblioteca">
+        <div class="ph">
+          <h1>Biblioteca</h1>
+          <p>Tu colección de recetas</p>
+        </div>
+        <div class="stats" id="stats"></div>
+        <div class="fab-row">
+          <button class="btn btn-accent" onclick="openModal('mAdd')">+ Nueva receta</button>
+          <button class="btn btn-ghost" onclick="openModal('mImport')">⬇ Importar JSON</button>
+        </div>
+        <div class="search-wrap">
+          <span class="s-icon">🔍</span>
+          <input id="searchQ" placeholder="Buscar receta o ingrediente…" oninput="renderLib()">
+        </div>
+        <div class="recipe-grid" id="recipeGrid"></div>
+      </div>
+
+      <!-- ── PÁGINA: MENÚ ── -->
+      <div class="page" id="page-menu">
+        <div class="ph">
+          <h1>Menú semanal</h1>
+          <p>Asigna recetas a cada día</p>
+        </div>
+        <div class="export-bar">
+          <div><strong>Exportar menú</strong><p>HTML para compartir en cualquier dispositivo</p></div>
+          <button class="btn-white" onclick="exportMenu()">⬇ Exportar</button>
+        </div>
+        <div class="week-list" id="weekList"></div>
+      </div>
+
+    </div><!-- /page-inner -->
+  </div><!-- /main-scroll -->
+
+  <!-- BOTTOM NAV (mobile) -->
+  <nav class="bottom-nav">
+    <button class="bnav active" data-page="biblioteca" onclick="nav(this)">
+      <span class="b-icon">📚</span>Biblioteca
+    </button>
+    <button class="bnav" data-page="menu" onclick="nav(this)">
+      <span class="b-icon">📅</span>Menú
+    </button>
+    <button class="bnav" onclick="saveApp()">
+      <span class="b-icon">💾</span>Guardar
+    </button>
+  </nav>
+
+</div><!-- /shell -->
+
+<!-- ══ MODAL: VER RECETA ══ -->
+<div class="modal-bg" id="mView">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="vTitle">—</h2>
+      <button class="modal-close" onclick="closeModal('mView')">×</button>
+    </div>
+    <div class="modal-body" id="vBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('mView')">Cerrar</button>
+      <button class="btn btn-ghost" id="vEditBtn">✏ Editar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: AÑADIR / EDITAR ══ -->
+<div class="modal-bg" id="mAdd">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="addTitle">Nueva receta</h2>
+      <button class="modal-close" onclick="closeModal('mAdd')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="eId">
+      <div class="fg">
+        <label class="fl">Nombre *</label>
+        <input class="fi" id="eNombre" placeholder="Ej: Pollo al limón con verduras">
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label class="fl">Tiempo</label>
+          <input class="fi" id="eTiempo" placeholder="30 min">
+        </div>
+        <div class="fg" style="display:flex;align-items:flex-end;gap:.8rem;padding-bottom:.05rem">
+          <label class="fcheck"><input type="checkbox" id="eBatch"> Batch</label>
+          <label class="fcheck"><input type="checkbox" id="eLc" onchange="toggleLc()"> Low-carb</label>
+        </div>
+      </div>
+
+      <!-- Ingredient categories -->
+      <div class="fg">
+        <label class="fl">Ingredientes por categoría</label>
+        <div class="cat-tabs" id="catTabs">
+          <button class="cat-tab active" data-cat="proteinas" onclick="switchCat(this)">🥩 Proteínas</button>
+          <button class="cat-tab" data-cat="verduras" onclick="switchCat(this)">🥦 Verduras</button>
+          <button class="cat-tab" data-cat="lacteos" onclick="switchCat(this)">🥛 Lácteos</button>
+          <button class="cat-tab" data-cat="despensa" onclick="switchCat(this)">🫙 Despensa</button>
+          <button class="cat-tab" data-cat="frescos" onclick="switchCat(this)">🧊 Frescos</button>
+          <button class="cat-tab" data-cat="especias" onclick="switchCat(this)">🌿 Especias</button>
+        </div>
+        <textarea class="fta" style="min-height:70px" id="eCatIng" placeholder="Un ingrediente por línea con cantidad…"></textarea>
+        <p style="font-size:.72rem;color:var(--tx3);margin-top:.3rem">Cambia de pestaña para rellenar cada categoría. Guarda al terminar.</p>
+      </div>
+
+      <div class="fg">
+        <label class="fl">Pasos de preparación (uno por línea)</label>
+        <textarea class="fta" style="min-height:110px" id="ePasos" placeholder="Precalienta el horno a 200°C…&#10;Marina el pollo 10 minutos…"></textarea>
+      </div>
+      <div class="fg" id="lcField" style="display:none">
+        <label class="fl">Alternativa sin hidratos</label>
+        <textarea class="fta" style="min-height:55px" id="eAlt" placeholder="Sustituye el arroz por coliflor rallada…"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('mAdd')">Cancelar</button>
+      <button class="btn btn-accent" onclick="saveRecipe()">Guardar receta</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: IMPORTAR JSON ══ -->
+<div class="modal-bg" id="mImport">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>⬇ Importar receta</h2>
+      <button class="modal-close" onclick="closeModal('mImport')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-box">
+        Pide a Claude que estructure una receta así:<br>
+        <code>Estructura esta receta para mi recetario y devuelve solo el JSON: [URL o texto]</code><br><br>
+        Luego copia el JSON que te devuelva y pégalo abajo.
+      </div>
+      <div class="fg">
+        <label class="fl">JSON de la receta</label>
+        <textarea class="fta" style="min-height:130px;font-family:monospace;font-size:.75rem" id="importJson" placeholder='{"nombre":"...","tiempo":"...","batch":false,"ingredientes_cat":{"proteinas":[...],"verduras":[...],"lacteos":[...],"despensa":[...],"frescos":[...],"especias":[...]},"pasos":[...],"alternativa":""}'></textarea>
+      </div>
+      <div class="status" id="importStatus"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('mImport')">Cancelar</button>
+      <button class="btn btn-accent" onclick="doImport()">Importar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: PICK RECETA ══ -->
+<div class="modal-bg" id="mPick">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head">
+      <h2 id="pickTitle">Elige receta</h2>
+      <button class="modal-close" onclick="closeModal('mPick')">×</button>
+    </div>
+    <div class="modal-body" style="padding:0">
+      <div style="padding:.7rem .9rem;border-bottom:1px solid var(--border2)">
+        <input class="fi" id="pickQ" placeholder="Buscar…" oninput="renderPick()" style="margin:0">
+      </div>
+      <ul class="pick-list" id="pickList"></ul>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" onclick="clearSlot()">🗑 Dejar vacío</button>
+      <button class="btn btn-ghost" onclick="closeModal('mPick')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   DATA — embebida en el HTML
+══════════════════════════════════════════ */
+const SEED_RECIPES = [{"id": "r001", "nombre": "Pollo al limón con verduras asadas", "tiempo": "40 min", "batch": true, "ingredientes": ["2 pechugas de pollo (400g)", "1 limón (zumo y ralladura)", "2 dientes de ajo", "1 calabacín", "1 pimiento rojo", "1 berenjena pequeña", "4 cucharadas de aceite de oliva", "Tomillo, romero, sal y pimienta", "Mostaza de Dijon (1 cucharadita)"], "ingredientes_cat": {"proteinas": ["2 pechugas de pollo (400g)"], "verduras": ["1 calabacín", "1 pimiento rojo", "1 berenjena pequeña", "2 dientes de ajo"], "lacteos": [], "despensa": ["4 cucharadas de aceite de oliva", "Mostaza de Dijon (1 cucharadita)"], "frescos": ["1 limón (zumo y ralladura)"], "especias": ["Tomillo, romero, sal y pimienta"]}, "pasos": ["Precalienta el horno a 200°C. Prepara la marinada mezclando el zumo y ralladura de limón, ajo picado, mostaza, 2 cucharadas de aceite, tomillo y romero.", "Filetea las pechugas en dos mitades para que sean más finas y se hagan más rápido. Cúbrelas con la marinada y deja reposar 10 minutos mientras cortas las verduras.", "Corta calabacín, pimiento y berenjena en trozos medianos. Coloca en una bandeja con aceite, sal y pimienta. Hornea las verduras 15 minutos a 200°C.", "Añade el pollo marinado junto a las verduras y hornea 20 minutos más hasta que el pollo esté dorado y jugoso. Si tienes tiempo, prepara el doble de pollo para usar el martes.", "Reposa 5 minutos antes de servir. Ideal para tupper: guarda el pollo y verduras por separado para que no se ablanden."], "alternativa": "Este plato ya es bajo en hidratos. Para versión aún más proteica, acompaña con yogur griego mezclado con pepino rallado (tipo tzatziki) en lugar de pan."}, {"id": "r002", "nombre": "Ensalada de atún con aguacate y tomate", "tiempo": "10 min", "batch": false, "ingredientes": ["2 latas de atún en aceite de oliva (160g)", "1 aguacate maduro", "2 tomates medianos", "1/2 cebolla morada", "Hojas de rúcula o canónigos (80g)", "Zumo de 1/2 limón", "Aceite de oliva virgen extra", "Sal, pimienta y orégano"], "ingredientes_cat": {"proteinas": ["2 latas de atún en aceite de oliva (160g)"], "verduras": ["2 tomates medianos", "1/2 cebolla morada", "Hojas de rúcula o canónigos (80g)"], "lacteos": [], "despensa": ["Aceite de oliva virgen extra"], "frescos": ["1 aguacate maduro", "Zumo de 1/2 limón"], "especias": ["Sal, pimienta y orégano"]}, "pasos": ["Escurre el atún y desmenúzalo en un bol grande. Corta el aguacate en cubos medianos y rocía inmediatamente con zumo de limón para que no se oxide.", "Corta los tomates en gajos o cubos y la cebolla morada en juliana fina. Si te resulta muy fuerte, ponla 5 minutos en agua fría.", "Añade las hojas verdes al bol, incorpora todos los ingredientes y mezcla con cuidado para no deshacer el aguacate.", "Aliña con aceite de oliva, sal, pimienta y orégano al gusto. Sirve inmediatamente."], "alternativa": "Ya es sin hidratos. Si quieres más saciedad, añade 2 huevos duros en cuartos."}, {"id": "r003", "nombre": "Salmón teriyaki con brócoli al vapor", "tiempo": "25 min", "batch": false, "ingredientes": ["2 lomos de salmón (300g)", "3 cucharadas de salsa de soja", "1 cucharada de mirin (o vino blanco dulce)", "1 cucharada de miel", "1 cucharadita de jengibre fresco rallado", "1 diente de ajo rallado", "1 brócoli mediano (400g)", "Sésamo tostado para decorar", "Aceite de sésamo (1 cucharadita)"], "ingredientes_cat": {"proteinas": ["2 lomos de salmón (300g)"], "verduras": ["1 brócoli mediano (400g)", "1 diente de ajo rallado", "1 cucharadita de jengibre fresco rallado"], "lacteos": [], "despensa": ["3 cucharadas de salsa de soja", "1 cucharada de mirin", "1 cucharada de miel", "Aceite de sésamo (1 cucharadita)", "Sésamo tostado para decorar"], "frescos": [], "especias": []}, "pasos": ["Prepara la salsa teriyaki mezclando soja, mirin, miel, jengibre y ajo. Reserva 2 cucharadas para pincelar al final.", "Marina el salmón en la salsa durante al menos 10 minutos (mientras cortas el brócoli en floretes).", "Pon el brócoli a cocer al vapor o en agua hirviendo durante 6-7 minutos hasta que esté al dente. Escurre y aliña con unas gotas de aceite de sésamo y sal.", "Calienta una sartén antiadherente a fuego medio-alto. Coloca el salmón con la piel hacia abajo 4 minutos, dale la vuelta y cocina 3 minutos más.", "En el último minuto, añade la salsa reservada por encima. Sirve con el brócoli y espolvorea sésamo tostado. Para tupper, guarda la salsa aparte y aplícala al recalentar."], "alternativa": "Sustituye la miel por un poco más de mirin o por eritritol para eliminar los azúcares. El plato ya es naturalmente bajo en hidratos."}, {"id": "r004", "nombre": "Tortilla española de verduras", "tiempo": "20 min", "batch": false, "ingredientes": ["5 huevos grandes", "1 calabacín mediano", "1 pimiento verde", "1/2 cebolla", "1 tomate", "50g de queso feta o manchego", "Aceite de oliva", "Sal, pimienta y pimentón dulce"], "ingredientes_cat": {"proteinas": ["5 huevos grandes"], "verduras": ["1 calabacín mediano", "1 pimiento verde", "1/2 cebolla", "1 tomate"], "lacteos": ["50g de queso feta o manchego"], "despensa": ["Aceite de oliva"], "frescos": [], "especias": ["Sal, pimienta y pimentón dulce"]}, "pasos": ["Pica todas las verduras en dados pequeños. En una sartén con aceite, sofríe la cebolla y pimiento 5 minutos a fuego medio.", "Añade el calabacín y el tomate (sin semillas), salpimenta y cocina 5 minutos más hasta que evapore el agua.", "Bate los huevos con sal, pimienta y pimentón. Incorpora las verduras pochadas y el queso desmenuzado.", "En la misma sartén limpia con un poco de aceite, vierte la mezcla a fuego medio-bajo. Tapa y cocina 5 minutos hasta que los bordes cuajen.", "Dale la vuelta con un plato y cocina 3 minutos más. Sirve templada o fría — está igual de buena."], "alternativa": "Esta tortilla ya es apta sin hidratos. Para aumentar proteínas, añade jamón serrano o taquitos de pavo al relleno."}, {"id": "r005", "nombre": "Bowl de arroz integral con pollo al curry y espinacas", "tiempo": "35 min", "batch": true, "ingredientes": ["150g de arroz integral", "2 contramuslos de pollo deshuesados (300g)", "200g de espinacas frescas", "1 lata de leche de coco (200ml)", "1 cebolla", "2 dientes de ajo", "1 cucharada de curry en polvo", "1 cucharadita de cúrcuma", "1 cucharadita de jengibre molido", "Aceite de oliva, sal"], "ingredientes_cat": {"proteinas": ["2 contramuslos de pollo deshuesados (300g)"], "verduras": ["200g de espinacas frescas", "1 cebolla", "2 dientes de ajo"], "lacteos": [], "despensa": ["150g de arroz integral", "1 lata de leche de coco (200ml)", "Aceite de oliva"], "frescos": [], "especias": ["1 cucharada de curry en polvo", "1 cucharadita de cúrcuma", "1 cucharadita de jengibre molido", "Sal"]}, "pasos": ["Cuece el arroz integral según instrucciones (unos 30 min). Puedes cocer más cantidad para usar el jueves.", "Corta el pollo en dados medianos. En una sartén honda, sofríe la cebolla picada 5 minutos. Añade el ajo y las especias, remueve 1 minuto.", "Incorpora el pollo y séllalo a fuego fuerte 3 minutos por cada lado hasta dorar.", "Vierte la leche de coco, baja el fuego y cocina 10 minutos hasta que la salsa espese. Rectifica de sal.", "En los últimos 2 minutos, añade las espinacas frescas y remueve hasta que se ponchen. Sirve sobre el arroz. Perfecto para tupper: arroz y curry por separado aguantan 3 días."], "alternativa": "Sustituye el arroz por coliflor rallada y salteada en sartén 5 minutos con aceite y sal. Queda un 'arroz' de coliflor muy rico que absorbe bien la salsa de curry."}, {"id": "r006", "nombre": "Poke de atún con edamame", "tiempo": "15 min", "batch": false, "ingredientes": ["250g de atún fresco para sashimi (calidad sushi)", "150g de edamame cocido (puede ser congelado)", "1/2 pepino", "1 aguacate", "2 cucharadas de salsa de soja", "1 cucharada de aceite de sésamo", "1 cucharadita de vinagre de arroz", "Sésamo blanco y negro", "Cebollino fresco", "Alga wakame hidratada (opcional)"], "ingredientes_cat": {"proteinas": ["250g de atún fresco para sashimi"], "verduras": ["1/2 pepino"], "lacteos": [], "despensa": ["2 cucharadas de salsa de soja", "1 cucharada de aceite de sésamo", "1 cucharadita de vinagre de arroz", "Sésamo blanco y negro", "Alga wakame hidratada (opcional)"], "frescos": ["1 aguacate", "150g de edamame cocido"], "especias": ["Cebollino fresco"]}, "pasos": ["Si usas edamame congelado, cuécelo 3 minutos en agua hirviendo con sal y escurre. Hidrata el alga wakame si la usas (5 min en agua fría).", "Corta el atún en dados de 1.5cm. Mezcla en un bol con soja, aceite de sésamo y vinagre de arroz. Marina 5 minutos.", "Corta el pepino en medias lunas finas y el aguacate en láminas.", "Monta el bowl: coloca los ingredientes en secciones en el bol. Espolvorea sésamo y cebollino picado por encima. Sirve inmediatamente."], "alternativa": "Ya es sin hidratos. Si el atún fresco no es accesible, usa atún en conserva de calidad y transforma en ensalada asiática."}, {"id": "r007", "nombre": "Lentejas con verduras y chorizo", "tiempo": "35 min", "batch": true, "ingredientes": ["300g de lentejas pardinas (no hace falta remojar)", "100g de chorizo en tacos", "1 zanahoria", "1 pimiento rojo", "1 cebolla", "2 dientes de ajo", "1 tomate maduro", "1 hoja de laurel", "Pimentón dulce y comino", "Aceite de oliva, sal"], "ingredientes_cat": {"proteinas": ["100g de chorizo en tacos"], "verduras": ["1 zanahoria", "1 pimiento rojo", "1 cebolla", "2 dientes de ajo", "1 tomate maduro"], "lacteos": [], "despensa": ["300g de lentejas pardinas", "Aceite de oliva"], "frescos": [], "especias": ["1 hoja de laurel", "Pimentón dulce y comino", "Sal"]}, "pasos": ["En una cazuela, sofríe la cebolla, zanahoria y pimiento picados 8 minutos. Añade el ajo y el chorizo, cocina 3 minutos más.", "Incorpora el tomate rallado, el pimentón y el comino. Remueve y cocina 2 minutos.", "Añade las lentejas, el laurel y cubre con agua o caldo (unos 750ml). Lleva a ebullición.", "Baja el fuego y cocina 25 minutos tapado hasta que las lentejas estén tiernas. Ajusta el agua si es necesario. Rectifica de sal.", "Deja reposar 5 minutos antes de servir. Aguantan perfectamente 4 días en nevera — ideal para batch cooking."], "alternativa": "Sustituye las lentejas por champiñones portobello en trozos grandes y garbanzos (menor índice glucémico). El guiso queda igualmente sabroso y más ligero en hidratos."}, {"id": "r008", "nombre": "Gambas al ajillo con calabacín a la plancha", "tiempo": "15 min", "batch": false, "ingredientes": ["300g de gambas peladas (frescas o descongeladas)", "2 calabacines medianos", "5 dientes de ajo", "1 guindilla seca", "100ml de aceite de oliva virgen extra", "Perejil fresco", "Sal y limón"], "ingredientes_cat": {"proteinas": ["300g de gambas peladas"], "verduras": ["2 calabacines medianos", "5 dientes de ajo", "1 guindilla seca", "Perejil fresco"], "lacteos": [], "despensa": ["100ml de aceite de oliva virgen extra"], "frescos": [], "especias": ["Sal y limón"]}, "pasos": ["Seca bien las gambas con papel de cocina (es clave para que no suelten agua). Corta los calabacines en rodajas de 1cm.", "Pon los calabacines en una plancha o sartén bien caliente con un poco de aceite y sal. 3 minutos por cada lado hasta dorar. Reserva.", "En una cazuela de barro o sartén honda, calienta el aceite a fuego medio. Lamina el ajo y añádelo junto a la guindilla. Deja que el ajo se dore lentamente (3-4 min) sin quemarse.", "Sube el fuego al máximo, añade las gambas y cocina 2 minutos hasta que estén rosadas. Apaga el fuego, añade perejil picado y unas gotas de limón.", "Sirve inmediatamente con los calabacines. El aceite del ajillo es perfecto para mojar — si quieres evitar pan, usa el calabacín."], "alternativa": "Este plato ya es sin hidratos. Añade unos espárragos a la plancha para completar aún más el plato sin sumar carbohidratos."}, {"id": "r009", "nombre": "Wok de ternera con pimientos y salsa de ostras", "tiempo": "20 min", "batch": false, "ingredientes": ["300g de ternera en tiras finas (solomillo o babilla)", "1 pimiento rojo", "1 pimiento verde", "1 pimiento amarillo", "1 cebolla morada", "2 dientes de ajo", "1 trozo de jengibre fresco (2cm)", "3 cucharadas de salsa de ostras", "2 cucharadas de salsa de soja", "1 cucharada de aceite de sésamo", "Aceite de girasol para el wok"], "ingredientes_cat": {"proteinas": ["300g de ternera en tiras finas (solomillo o babilla)"], "verduras": ["1 pimiento rojo", "1 pimiento verde", "1 pimiento amarillo", "1 cebolla morada", "2 dientes de ajo", "1 trozo de jengibre fresco (2cm)"], "lacteos": [], "despensa": ["3 cucharadas de salsa de ostras", "2 cucharadas de salsa de soja", "1 cucharada de aceite de sésamo", "Aceite de girasol para el wok"], "frescos": [], "especias": []}, "pasos": ["Corta la ternera en tiras muy finas (2-3mm) — es el secreto para que se haga rápido y quede tierna. Mezcla con 1 cucharada de soja y marina 10 minutos.", "Corta todos los pimientos y la cebolla en juliana. Pica el ajo y ralla el jengibre.", "Calienta el wok o sartén grande a fuego muy alto hasta que humee. Añade aceite de girasol y saltea la ternera en dos tandas (30 segundos por tanda). Reserva.", "En el mismo wok, saltea ajo y jengibre 30 segundos, añade las verduras y saltea 3-4 minutos a fuego muy alto removiendo constantemente.", "Incorpora la ternera, salsa de ostras y soja restante. Mezcla todo 1 minuto. Apaga el fuego y añade aceite de sésamo. Sirve en tupper con el jugo de cocción."], "alternativa": "Sirve sobre 'fideos' de calabacín hechos con pelador en vez de arroz o fideos. El wok encima queda espectacular y suma cero hidratos."}, {"id": "r010", "nombre": "Gazpacho con huevos duros y jamón", "tiempo": "15 min", "batch": true, "ingredientes": ["1kg de tomates maduros", "1/2 pepino", "1/2 pimiento verde", "1 diente de ajo pequeño", "50ml de aceite de oliva virgen extra", "2 cucharadas de vinagre de Jerez", "Sal", "4 huevos", "100g de jamón serrano en lonchas", "Pan tostado (opcional, para picatostes)"], "ingredientes_cat": {"proteinas": ["4 huevos", "100g de jamón serrano en lonchas"], "verduras": ["1kg de tomates maduros", "1/2 pepino", "1/2 pimiento verde", "1 diente de ajo pequeño"], "lacteos": [], "despensa": ["50ml de aceite de oliva virgen extra", "2 cucharadas de vinagre de Jerez", "Pan tostado (opcional)"], "frescos": [], "especias": ["Sal"]}, "pasos": ["Cuece los huevos duros 10 minutos en agua hirviendo. Enfría en agua con hielo y pela.", "Tritura los tomates (sin pelar), pepino, pimiento y ajo con la batidora o thermomix. Añade aceite, vinagre y sal.", "Pasa por el chino o colador fino para obtener un gazpacho sedoso y sin pieles. Ajusta de sal y vinagre al gusto.", "Refrigera al menos 30 minutos (o prepara la noche anterior — mejora mucho de un día para otro). El gazpacho aguanta 4-5 días en nevera.", "Sirve el gazpacho frío en bol o vaso. Coloca encima los huevos duros en cuartos y el jamón en tiras. Opcionalmente, picatostes de pan tostado."], "alternativa": "Omite los picatostes. El gazpacho con huevo y jamón ya es un plato completo, proteico y sin hidratos significativos."}];
+const INIT_WEEK    = {"lunes": {"comida": "r001", "cena": "r002"}, "martes": {"comida": "r003", "cena": "r004"}, "miercoles": {"comida": "r005", "cena": "r006"}, "jueves": {"comida": "r007", "cena": "r008"}, "viernes": {"comida": "r009", "cena": "r010"}};
+
+const CAT_META = {
+  proteinas: { icon:'🥩', label:'Proteínas',  cls:'ci-proteinas' },
+  verduras:  { icon:'🥦', label:'Verduras',   cls:'ci-verduras'  },
+  lacteos:   { icon:'🥛', label:'Lácteos',    cls:'ci-lacteos'   },
+  despensa:  { icon:'🫙', label:'Despensa',   cls:'ci-despensa'  },
+  frescos:   { icon:'🧊', label:'Frescos',    cls:'ci-frescos'   },
+  especias:  { icon:'🌿', label:'Especias',   cls:'ci-especias'  },
+};
+const DIAS = ['lunes','martes','miercoles','jueves','viernes'];
+const DIAS_ES = {lunes:'Lunes',martes:'Martes',miercoles:'Miércoles',jueves:'Jueves',viernes:'Viernes'};
+
+/* ── DB ── */
+function dbLoad() {
+  // Data is embedded in the HTML — parse from script tag
+  const raw = document.getElementById('__db__');
+  if (raw) {
+    try { return JSON.parse(raw.textContent); } catch(e) {}
+  }
+  return { recipes: JSON.parse(JSON.stringify(SEED_RECIPES)), week: JSON.parse(JSON.stringify(INIT_WEEK)) };
+}
+function uid() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2,4); }
+
+let DB = dbLoad();
+
+/* ══════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════ */
+function nav(btn) {
+  const page = btn.dataset.page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.bnav, .snav').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll(`[data-page="${page}"]`).forEach(b => b.classList.add('active'));
+  document.getElementById('mainScroll').scrollTo(0, 0);
+  if (page === 'biblioteca') renderLib();
+  if (page === 'menu') renderWeek();
+}
+
+/* ── Desktop sidebar visibility ── */
+function checkDesktop() {
+  const sb = document.getElementById('sidebar');
+  if (window.innerWidth >= 900) { sb.style.display = 'flex'; }
+  else { sb.style.display = 'none'; }
+}
+checkDesktop();
+window.addEventListener('resize', checkDesktop);
+
+/* ══════════════════════════════════════════
+   LIBRARY
+══════════════════════════════════════════ */
+function renderLib() {
+  // Stats
+  const t = DB.recipes.length;
+  const b = DB.recipes.filter(r=>r.batch).length;
+  const lc = DB.recipes.filter(r=>r.alternativa).length;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="n">${t}</div><div class="l">Recetas</div></div>
+    <div class="stat"><div class="n">${b}</div><div class="l">Batch</div></div>
+    <div class="stat"><div class="n">${lc}</div><div class="l">Low-carb</div></div>`;
+
+  const q = (document.getElementById('searchQ')?.value || '').toLowerCase();
+  let list = DB.recipes;
+  if (q) list = list.filter(r => {
+    if (r.nombre.toLowerCase().includes(q)) return true;
+    const allIng = Object.values(r.ingredientes_cat || {}).flat().concat(r.ingredientes || []);
+    return allIng.some(i => i.toLowerCase().includes(q));
+  });
+
+  const grid = document.getElementById('recipeGrid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="ei">🍽</div><p>Sin recetas. Añade la primera.</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(r => `
+    <div class="rc" onclick="openView('${r.id}')">
+      <div class="rc-actions" onclick="event.stopPropagation()">
+        <button class="rc-action" onclick="openEdit('${r.id}')" title="Editar">✏</button>
+        <button class="rc-action" onclick="delRecipe('${r.id}')" title="Eliminar">🗑</button>
+      </div>
+      <div class="rc-name">${r.nombre}</div>
+      <div class="rc-tags">
+        ${r.tiempo ? `<span class="tag tag-time">⏱ ${r.tiempo}</span>` : ''}
+        ${r.batch ? '<span class="tag tag-batch">Batch</span>' : ''}
+        ${r.alternativa ? '<span class="tag tag-lc">Low-carb</span>' : ''}
+      </div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════════
+   VIEW MODAL
+══════════════════════════════════════════ */
+function openView(id) {
+  const r = DB.recipes.find(x => x.id === id); if (!r) return;
+  document.getElementById('vTitle').textContent = r.nombre;
+  document.getElementById('vEditBtn').onclick = () => { closeModal('mView'); openEdit(id); };
+
+  // Build ingredient blocks
+  const catHtml = Object.entries(CAT_META).map(([key, meta]) => {
+    const items = (r.ingredientes_cat?.[key] || []);
+    if (!items.length) return '';
+    return `<div class="ing-cat-block">
+      <div class="ing-cat-title"><span class="${meta.cls}">${meta.icon}</span> ${meta.label}</div>
+      <div class="ing-cloud">${items.map(i => `<span class="ing-pill">${i}</span>`).join('')}</div>
+    </div>`;
+  }).join('');
+
+  // Fallback: raw ingredients if no categories filled
+  const hasCats = Object.values(r.ingredientes_cat || {}).some(a => a.length > 0);
+  const ingHtml = hasCats ? `<div class="ing-cats">${catHtml}</div>` :
+    `<ul class="ing-simple">${(r.ingredientes||[]).map(i=>`<li>${i}</li>`).join('')}</ul>`;
+
+  document.getElementById('vBody').innerHTML = `
+    <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem">
+      ${r.tiempo ? `<span class="tag tag-time">⏱ ${r.tiempo}</span>` : ''}
+      ${r.batch ? '<span class="tag tag-batch">Batch cooking</span>' : ''}
+      ${r.alternativa ? '<span class="tag tag-lc">🥬 Low-carb</span>' : ''}
+    </div>
+    <div class="sec-label">Ingredientes</div>
+    ${ingHtml}
+    <div class="sec-label">Preparación</div>
+    <ol class="steps-ol">${(r.pasos||[]).map(p=>`<li>${p}</li>`).join('')}</ol>
+    ${r.alternativa ? `<div class="sec-label">Sin hidratos</div><div class="alt-block"><strong>🥬 Versión low-carb</strong>${r.alternativa}</div>` : ''}`;
+
+  openModal('mView');
+}
+
+/* ══════════════════════════════════════════
+   EDIT / CREATE MODAL
+══════════════════════════════════════════ */
+let _catData = {}; let _activeCat = 'proteinas';
+
+function openEdit(id) {
+  const r = id ? DB.recipes.find(x => x.id === id) : null;
+  document.getElementById('addTitle').textContent = r ? 'Editar receta' : 'Nueva receta';
+  document.getElementById('eId').value = r?.id || '';
+  document.getElementById('eNombre').value = r?.nombre || '';
+  document.getElementById('eTiempo').value = r?.tiempo || '';
+  document.getElementById('eBatch').checked = !!r?.batch;
+  document.getElementById('eLc').checked = !!r?.alternativa;
+  document.getElementById('ePasos').value = (r?.pasos || []).join('\n');
+  document.getElementById('eAlt').value = r?.alternativa || '';
+  toggleLc();
+
+  // Load category data
+  _catData = {};
+  Object.keys(CAT_META).forEach(k => {
+    _catData[k] = (r?.ingredientes_cat?.[k] || []).join('\n');
+  });
+  _activeCat = 'proteinas';
+  document.querySelectorAll('.cat-tab').forEach(b => b.classList.toggle('active', b.dataset.cat === 'proteinas'));
+  document.getElementById('eCatIng').value = _catData['proteinas'];
+
+  openModal('mAdd');
+}
+function toggleLc() {
+  document.getElementById('lcField').style.display = document.getElementById('eLc').checked ? 'block' : 'none';
+}
+function switchCat(btn) {
+  // Save current textarea to _catData
+  _catData[_activeCat] = document.getElementById('eCatIng').value;
+  _activeCat = btn.dataset.cat;
+  document.querySelectorAll('.cat-tab').forEach(b => b.classList.toggle('active', b === btn));
+  document.getElementById('eCatIng').value = _catData[_activeCat] || '';
+}
+function saveRecipe() {
+  // Save active textarea
+  _catData[_activeCat] = document.getElementById('eCatIng').value;
+  const id = document.getElementById('eId').value;
+  const rec = {
+    id: id || uid(),
+    nombre: document.getElementById('eNombre').value.trim(),
+    tiempo: document.getElementById('eTiempo').value.trim(),
+    batch: document.getElementById('eBatch').checked,
+    ingredientes: [], // legacy
+    ingredientes_cat: Object.fromEntries(
+      Object.keys(CAT_META).map(k => [k, _catData[k].split('\n').map(s=>s.trim()).filter(Boolean)])
+    ),
+    pasos: document.getElementById('ePasos').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    alternativa: document.getElementById('eLc').checked ? document.getElementById('eAlt').value.trim() : ''
+  };
+  if (!rec.nombre) { alert('El nombre es obligatorio.'); return; }
+  if (id) { const i = DB.recipes.findIndex(x=>x.id===id); DB.recipes[i] = rec; }
+  else DB.recipes.unshift(rec);
+  closeModal('mAdd');
+  renderLib();
+}
+function delRecipe(id) {
+  if (!confirm('¿Eliminar esta receta?')) return;
+  DB.recipes = DB.recipes.filter(r => r.id !== id);
+  DIAS.forEach(d => { if(DB.week[d]?.comida===id) DB.week[d].comida=null; if(DB.week[d]?.cena===id) DB.week[d].cena=null; });
+  renderLib();
+}
+
+/* ══════════════════════════════════════════
+   IMPORT JSON
+══════════════════════════════════════════ */
+function doImport() {
+  const st = document.getElementById('importStatus');
+  try {
+    const raw = document.getElementById('importJson').value.trim();
+    const r = JSON.parse(raw);
+    if (!r.nombre) throw new Error('Falta el campo "nombre"');
+    const rec = {
+      id: uid(),
+      nombre: r.nombre,
+      tiempo: r.tiempo || '',
+      batch: !!r.batch,
+      ingredientes: r.ingredientes || [],
+      ingredientes_cat: r.ingredientes_cat || {proteinas:[],verduras:[],lacteos:[],despensa:[],frescos:[],especias:[]},
+      pasos: r.pasos || [],
+      alternativa: r.alternativa || r.alternativa_sin_hidrato || ''
+    };
+    DB.recipes.unshift(rec);
+    closeModal('mImport');
+    renderLib();
+    document.getElementById('importJson').value = '';
+  } catch(e) {
+    st.className = 'status err';
+    st.textContent = 'JSON inválido: ' + e.message;
+  }
+}
+
+/* ══════════════════════════════════════════
+   WEEK
+══════════════════════════════════════════ */
+function renderWeek() {
+  const rm = Object.fromEntries(DB.recipes.map(r=>[r.id,r]));
+  document.getElementById('weekList').innerHTML = DIAS.map(dia => {
+    const rc = rm[DB.week[dia]?.comida];
+    const rn = rm[DB.week[dia]?.cena];
+    return `<div class="week-day">
+      <div class="wd-head"><span>${DIAS_ES[dia]}</span></div>
+      <div class="wd-meals">
+        <div class="wd-meal">
+          <div class="wd-label c">☀ Comida</div>
+          <div class="wd-meal-name ${rc?'':'empty'}">${rc?rc.nombre:'Sin asignar'}</div>
+          <button class="wd-edit" onclick="openPick('${dia}','comida')" title="Cambiar">✏</button>
+        </div>
+        <div class="wd-meal">
+          <div class="wd-label n">🌙 Cena</div>
+          <div class="wd-meal-name ${rn?'':'empty'}">${rn?rn.nombre:'Sin asignar'}</div>
+          <button class="wd-edit" onclick="openPick('${dia}','cena')" title="Cambiar">✏</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════
+   PICK
+══════════════════════════════════════════ */
+let _pDia=null, _pMom=null;
+function openPick(dia, mom) {
+  _pDia=dia; _pMom=mom;
+  document.getElementById('pickTitle').textContent = `${DIAS_ES[dia]} · ${mom==='comida'?'☀ Comida':'🌙 Cena'}`;
+  document.getElementById('pickQ').value = '';
+  renderPick();
+  openModal('mPick');
+}
+function renderPick() {
+  const q = (document.getElementById('pickQ')?.value||'').toLowerCase();
+  const list = DB.recipes.filter(r=>!q||r.nombre.toLowerCase().includes(q));
+  const ul = document.getElementById('pickList');
+  ul.innerHTML = list.map(r=>`
+    <li class="pick-item" onclick="assignSlot('${r.id}')">
+      <span class="pick-item-name">${r.nombre}</span>
+      <span class="pick-item-meta">${r.tiempo||''} ${r.batch?'· Batch':''}</span>
+    </li>`).join('') || '<li style="padding:1rem;color:var(--tx3);font-size:.85rem">Sin resultados</li>';
+}
+function assignSlot(id) {
+  if(!DB.week[_pDia]) DB.week[_pDia]={};
+  DB.week[_pDia][_pMom]=id;
+  closeModal('mPick'); renderWeek();
+}
+function clearSlot() {
+  if(DB.week[_pDia]) DB.week[_pDia][_pMom]=null;
+  closeModal('mPick'); renderWeek();
+}
+
+/* ══════════════════════════════════════════
+   SAVE APP — genera HTML con datos embebidos
+══════════════════════════════════════════ */
+function saveApp() {
+  const html = document.documentElement.outerHTML;
+  // Replace/inject __db__ script tag with current DB
+  const dbTag = `<script id="__db__" type="application/json">${JSON.stringify(DB)}<\/script>`;
+  let out;
+  if (html.includes('id="__db__"')) {
+    out = html.replace(/<script id="__db__"[^>]*>[\s\S]*?<\/script>/, dbTag);
+  } else {
+    out = html.replace('</body>', dbTag + '\n</body>');
+  }
+  const blob = new Blob([out], {type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'recetario.html';
+  a.click();
+}
+
+/* ══════════════════════════════════════════
+   EXPORT MENU — reporte compartible
+══════════════════════════════════════════ */
+function exportMenu() {
+  const rm = Object.fromEntries(DB.recipes.map(r=>[r.id,r]));
+  const usedIds = new Set();
+  DIAS.forEach(d=>{ if(DB.week[d]?.comida) usedIds.add(DB.week[d].comida); if(DB.week[d]?.cena) usedIds.add(DB.week[d].cena); });
+  const used = DB.recipes.filter(r=>usedIds.has(r.id));
+
+  // Build shopping list by category
+  const shopping = {proteinas:[],verduras:[],lacteos:[],despensa:[],frescos:[],especias:[]};
+  used.forEach(r => {
+    Object.keys(shopping).forEach(k => {
+      (r.ingredientes_cat?.[k]||[]).forEach(i => { if(!shopping[k].includes(i)) shopping[k].push(i); });
+    });
+    // Fallback raw ingredients into despensa
+    if (!(r.ingredientes_cat && Object.values(r.ingredientes_cat).some(a=>a.length))) {
+      (r.ingredientes||[]).forEach(i=>{ if(!shopping.despensa.includes(i)) shopping.despensa.push(i); });
+    }
+  });
+
+  const shopHtml = Object.entries(CAT_META).map(([k,m])=>{
+    if (!shopping[k]?.length) return '';
+    return `<div class="sc"><h3><span class="ci ${k}">${m.icon}</span> ${m.label}</h3>
+      <ul>${shopping[k].map(i=>`<li onclick="this.classList.toggle('ck')"><div class="cb"></div><span>${i}</span></li>`).join('')}</ul>
+    </div>`;
+  }).join('');
+
+  const weekHtml = DIAS.map(dia=>{
+    const rc=rm[DB.week[dia]?.comida], rn=rm[DB.week[dia]?.cena];
+    return `<div class="dc">
+      <div class="dh">${DIAS_ES[dia]}</div>
+      <div class="dm"><div class="dl c">☀ Comida</div><div class="dn">${rc?rc.nombre:'—'}</div></div>
+      <div class="dm"><div class="dl n">🌙 Cena</div><div class="dn">${rn?rn.nombre:'—'}</div></div>
+    </div>`;
+  }).join('');
+
+  const recipesHtml = used.map((r,i)=>{
+    const hasCats = Object.values(r.ingredientes_cat||{}).some(a=>a.length);
+    const ingHtml = hasCats
+      ? Object.entries(CAT_META).map(([k,m])=>{
+          const items = r.ingredientes_cat[k]||[];
+          if(!items.length) return '';
+          return `<div class="ic"><div class="ict"><span>${m.icon}</span> ${m.label}</div>
+            <div class="icloud">${items.map(x=>`<span class="ip">${x}</span>`).join('')}</div></div>`;
+        }).join('')
+      : `<ul class="is">${(r.ingredientes||[]).map(x=>`<li>${x}</li>`).join('')}</ul>`;
+    return `<div class="rc" id="rc${i}">
+      <div class="rh" onclick="tog(${i})">
+        <div class="rt">${r.nombre}</div>
+        <div class="rm">${r.tiempo?`<span class="tg tm">⏱ ${r.tiempo}</span>`:''} ${r.batch?'<span class="tg bt">Batch</span>':''}</div>
+        <div class="ti">+</div>
+      </div>
+      <div class="rb">
+        <div class="sl">Ingredientes</div>
+        <div class="icats">${ingHtml}</div>
+        <div class="sl">Preparación</div>
+        <ol class="ol">${(r.pasos||[]).map(p=>`<li>${p}</li>`).join('')}</ol>
+        ${r.alternativa?`<div class="sl">Sin hidratos</div><div class="alt"><strong>🥬 Low-carb</strong>${r.alternativa}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  const out = `<!DOCTYPE html><html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>Menú Semanal</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f2ed;--sur:#fffcf7;--bd:#e4ddd2;--bd2:#f0ebe2;--tx:#1e1a16;--tx2:#6b6057;--tx3:#a89e94;--ac:#c05c2a;--gr:#4a6741;--go:#b8822a;--bl:#2a5a7a;--te:#4a7a8a;--pu:#7a4a8a;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Plus Jakarta Sans',sans-serif;font-weight:300;background:var(--bg);color:var(--tx);min-height:100vh;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:680px;margin:0 auto;padding:1rem;}
+header{background:var(--tx);color:#fff;padding:1.5rem 1.2rem 1.2rem;text-align:center;margin-bottom:0;}
+header h1{font-family:'Lora',serif;font-size:clamp(1.5rem,5vw,2.2rem);font-weight:400;}
+header h1 em{font-style:italic;color:#e07a4a;}
+header p{font-size:.8rem;color:rgba(255,255,255,.5);margin-top:.3rem;}
+/* TABS */
+.tabs{display:flex;border-bottom:2px solid var(--bd);margin-bottom:1.2rem;overflow-x:auto;background:var(--sur);}
+.tb{flex-shrink:0;padding:.75rem 1.1rem;border:none;background:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:.8rem;color:var(--tx3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;font-weight:500;letter-spacing:.02em;transition:color .2s;}
+.tb.active{color:var(--ac);border-bottom-color:var(--ac);}
+.tp{display:none;}.tp.active{display:block;}
+/* WEEK */
+.wg{display:grid;gap:.6rem;}
+.dc{background:var(--sur);border:1px solid var(--bd);border-radius:10px;overflow:hidden;}
+.dh{background:var(--tx);color:#fff;padding:.5rem .9rem;font-family:'Lora',serif;font-size:.9rem;}
+.dm{padding:.65rem .9rem;border-bottom:1px solid var(--bd2);display:flex;flex-direction:column;gap:.2rem;}
+.dm:last-child{border-bottom:none;}
+.dl{font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;}
+.dl.c{color:var(--ac);}.dl.n{color:var(--gr);}
+.dn{font-size:.83rem;line-height:1.3;}
+@media(min-width:500px){.wg{grid-template-columns:1fr 1fr;}}
+/* RECIPES */
+.rg{display:grid;gap:.75rem;}
+.rc{background:var(--sur);border:1px solid var(--bd);border-radius:10px;overflow:hidden;}
+.rh{display:flex;align-items:center;padding:.9rem 1rem;cursor:pointer;gap:.7rem;transition:background .15s;}
+.rh:active,.rh:hover{background:var(--bg);}
+.rt{font-family:'Lora',serif;font-size:.95rem;font-weight:400;flex:1;line-height:1.3;}
+.rm{display:flex;gap:.3rem;flex-wrap:wrap;flex-shrink:0;}
+.tg{font-size:.57rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.15rem .45rem;border-radius:2rem;}
+.tm{background:var(--bd);color:var(--tx2);}.bt{background:rgba(184,130,42,.12);color:var(--go);}
+.ti{font-size:1.2rem;color:var(--tx3);transition:transform .3s;flex-shrink:0;}
+.rc.open .ti{transform:rotate(45deg);}
+.rb{display:none;padding:.8rem 1rem 1rem;border-top:1px solid var(--bd);}
+.rc.open .rb{display:block;}
+.sl{font-size:.63rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);margin:1rem 0 .4rem;}
+.sl:first-child{margin-top:0;}
+/* ING CATS */
+.icats{display:flex;flex-direction:column;gap:.5rem;}
+.ic{background:var(--bg);border-radius:8px;padding:.55rem .7rem;}
+.ict{font-size:.6rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3);margin-bottom:.35rem;display:flex;align-items:center;gap:.35rem;}
+.icloud{display:flex;flex-wrap:wrap;gap:.3rem;}
+.ip{background:var(--sur);border:1px solid var(--bd);padding:.2rem .55rem;border-radius:2rem;font-size:.76rem;}
+.is{list-style:none;}.is li{font-size:.83rem;padding:.22rem 0;border-bottom:1px solid var(--bd2);}.is li:last-child{border-bottom:none;}
+/* CI colors */
+.ci{}.proteinas{color:#b04040;}.verduras{color:var(--gr);}.lacteos{color:var(--bl);}.despensa{color:var(--go);}.frescos{color:var(--te);}.especias{color:var(--pu);}
+/* STEPS */
+.ol{list-style:none;counter-reset:s;}
+.ol li{counter-increment:s;padding:.55rem 0 .55rem 2.3rem;position:relative;font-size:.84rem;line-height:1.6;border-bottom:1px solid var(--bd2);}
+.ol li:last-child{border-bottom:none;}
+.ol li::before{content:counter(s);position:absolute;left:0;top:.55rem;width:1.6rem;height:1.6rem;background:var(--ac);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:600;}
+.alt{background:rgba(74,103,65,.08);border:1px solid rgba(74,103,65,.2);border-radius:8px;padding:.7rem .85rem;font-size:.82rem;line-height:1.55;margin-top:.4rem;}
+.alt strong{display:block;font-size:.6rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--gr);margin-bottom:.2rem;}
+/* SHOPPING */
+.sg{display:grid;gap:.65rem;}
+@media(min-width:500px){.sg{grid-template-columns:1fr 1fr;}}
+.sc{background:var(--sur);border:1px solid var(--bd);border-radius:10px;padding:1rem;}
+.sc h3{font-family:'Lora',serif;font-size:.95rem;font-weight:400;display:flex;align-items:center;gap:.4rem;margin-bottom:.7rem;padding-bottom:.55rem;border-bottom:1px solid var(--bd);}
+.sc ul{list-style:none;}
+.sc li{padding:.32rem 0;font-size:.82rem;border-bottom:1px solid var(--bd2);display:flex;align-items:center;gap:.5rem;cursor:pointer;transition:opacity .2s;}
+.sc li:last-child{border-bottom:none;}
+.sc li.ck{text-decoration:line-through;opacity:.45;}
+.cb{width:14px;height:14px;border:1.5px solid var(--bd);border-radius:3px;flex-shrink:0;transition:all .2s;}
+.ck .cb{background:var(--gr);border-color:var(--gr);}
+</style>
+</head>
+<body>
+<header><h1>Menú de la <em>semana</em></h1><p>Lista de la compra · Recetas · Para dos personas</p></header>
+<div class="wrap">
+  <div class="tabs">
+    <button class="tb active" onclick="st('w',this)">📅 Menú</button>
+    <button class="tb" onclick="st('r',this)">📖 Recetas</button>
+    <button class="tb" onclick="st('s',this)">🛒 Compra</button>
+  </div>
+  <div class="tp active" id="tw"><div class="wg">${weekHtml}</div></div>
+  <div class="tp" id="tr"><div class="rg">${recipesHtml}</div></div>
+  <div class="tp" id="ts"><div class="sg">${shopHtml}</div></div>
+</div>
+<script>
+function st(n,b){document.querySelectorAll('.tp').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tb').forEach(x=>x.classList.remove('active'));document.getElementById('t'+n).classList.add('active');b.classList.add('active');}
+function tog(i){document.getElementById('rc'+i).classList.toggle('open');}
+<\/script></body></html>`;
+
+  const blob = new Blob([out],{type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='menu-semanal.html';
+  a.click();
+}
+
+/* ══════════════════════════════════════════
+   MODAL HELPERS
+══════════════════════════════════════════ */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+/* INIT */
+renderLib();
+</script>
+</body>
+</html>
